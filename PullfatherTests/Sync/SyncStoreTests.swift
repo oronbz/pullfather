@@ -18,6 +18,7 @@ final class SyncStoreTests: SyncStoreTestCase {
         let row = try #require(store.business?.first)
         #expect(row.title == "Fix race in token refresh")
         #expect(row.author == "mike-corleone")
+        #expect(row.authorDescription == "Michael Corleone (mike-corleone)")
         #expect(row.url == URL(string: "https://github.com/corleone/olive-oil/pull/412"))
     }
 
@@ -54,6 +55,24 @@ final class SyncStoreTests: SyncStoreTestCase {
         let row = try #require(store.business?.first)
         #expect(row.author == "ghost")
         #expect(row.avatarURL == nil)
+        #expect(row.authorDescription == "ghost")
+    }
+
+    @Test func businessRowsDescribeTheAuthorByNameAndLogin() async throws {
+        let pullRequest = SyncFixture.PullRequest(number: 1, author: "ziv-nergal", authorName: "Ziv Nergal", createdAt: ago(hours: 1))
+
+        let store = try await sync(SyncFixture(business: [pullRequest]).data)
+
+        #expect(store.business?.first?.authorDescription == "Ziv Nergal (ziv-nergal)")
+    }
+
+    @Test func anAuthorWithoutANameIsDescribedByLogin() async throws {
+        let unnamed = SyncFixture.PullRequest(number: 1, author: "sonny", createdAt: ago(hours: 1))
+        let blank = SyncFixture.PullRequest(number: 2, author: "fredo", authorName: "", createdAt: ago(hours: 2))
+
+        let store = try await sync(SyncFixture(business: [unnamed, blank]).data)
+
+        #expect(store.business?.map(\.authorDescription) == ["sonny", "fredo"])
     }
 
     @Test func businessCanShowTheLongestWaitingFirst() async throws {

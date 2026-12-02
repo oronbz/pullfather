@@ -22,7 +22,7 @@ nonisolated enum SyncFixtures {
               "headRefName": "fix/token-refresh-race",
               "reviewDecision": "REVIEW_REQUIRED",
               "repository": { "nameWithOwner": "corleone/olive-oil" },
-              "author": { "login": "mike-corleone", "avatarUrl": "https://avatars.githubusercontent.com/u/1001?s=60&v=4" },
+              "author": { "login": "mike-corleone", "name": "Michael Corleone", "avatarUrl": "https://avatars.githubusercontent.com/u/1001?s=60&v=4" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "SUCCESS" } } }] },
               "timelineItems": {
                 "nodes": [
@@ -50,7 +50,7 @@ nonisolated enum SyncFixtures {
               "headRefName": "swiftui-settings",
               "reviewDecision": null,
               "repository": { "nameWithOwner": "corleone/casino" },
-              "author": { "login": "sonny", "avatarUrl": "https://avatars.githubusercontent.com/u/1002?s=60&v=4" },
+              "author": { "login": "sonny", "name": "Santino Corleone", "avatarUrl": "https://avatars.githubusercontent.com/u/1002?s=60&v=4" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "PENDING" } } }] },
               "timelineItems": {
                 "nodes": [
@@ -196,6 +196,7 @@ nonisolated struct SyncFixture {
         var repository = "corleone/olive-oil"
         var branch = "fix/token-refresh-race"
         var author: String? = "sonny"
+        var authorName: String?
         var createdAt: Date
         var updatedAt: Date?
         var isDraft = false
@@ -242,7 +243,11 @@ nonisolated struct SyncFixture {
                 "reviewDecision": pullRequest.reviewDecision ?? NSNull(),
                 "headRefName": pullRequest.branch,
                 "repository": ["nameWithOwner": pullRequest.repository],
-                "author": pullRequest.author.map { ["login": $0, "avatarUrl": "https://avatars.githubusercontent.com/\($0)?s=60"] } ?? NSNull(),
+                "author": pullRequest.author.map { login -> [String: Any] in
+                    var author: [String: Any] = ["login": login, "avatarUrl": "https://avatars.githubusercontent.com/\(login)?s=60"]
+                    author["name"] = pullRequest.authorName
+                    return author
+                } ?? NSNull(),
                 "commits": ["nodes": [["commit": ["statusCheckRollup": statusCheckRollup]]]],
                 "timelineItems": ["nodes": pullRequest.requests.map { request -> [String: Any] in
                     switch request {

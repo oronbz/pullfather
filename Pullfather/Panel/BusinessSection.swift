@@ -21,7 +21,7 @@ struct BusinessSection: View {
                 ApprovalConfirmation(row: row, syncedAt: syncedAt, avatars: avatars, approve: { actions.approve(row.id) }, cancel: { approvalCandidate = nil })
             } else {
                 PullRequestRow(id: .business(row.id), pullRequest: row, selection: $selection, actions: actions) {
-                    AuthorAvatar(login: row.author, url: row.avatarURL, syncedAt: syncedAt, avatars: avatars)
+                    AuthorAvatar(row: row, syncedAt: syncedAt, avatars: avatars)
                     VStack(alignment: .leading, spacing: 1) {
                         RowText(title: row.title, metadata: row.reference, lineChanges: row.lineChanges, time: row.waitingTime)
                         if let answer = row.answer {
@@ -73,7 +73,7 @@ private struct ApprovalConfirmation: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            AuthorAvatar(login: row.author, url: row.avatarURL, syncedAt: syncedAt, avatars: avatars)
+            AuthorAvatar(row: row, syncedAt: syncedAt, avatars: avatars)
             RowText(title: "Approve #\(row.number)?", metadata: row.title)
             Spacer(minLength: 8)
             Button("Cancel", action: cancel)
@@ -89,14 +89,13 @@ private struct ApprovalConfirmation: View {
 }
 
 struct AuthorAvatar: View {
-    let login: String
-    let url: URL?
+    let row: BusinessRow
     let syncedAt: Date?
     let avatars: AvatarCache
 
     var body: some View {
         Group {
-            if let image = url.flatMap(avatars.image(for:)) {
+            if let image = row.avatarURL.flatMap(avatars.image(for:)) {
                 Image(nsImage: image)
                     .resizable()
                     .interpolation(.high)
@@ -104,15 +103,16 @@ struct AuthorAvatar: View {
                     .frame(width: InitialsAvatar.size, height: InitialsAvatar.size)
                     .clipShape(.circle)
             } else {
-                InitialsAvatar(login: login)
+                InitialsAvatar(login: row.author)
             }
         }
-        .task(id: url) { load() }
+        .help(row.authorDescription)
+        .task(id: row.avatarURL) { load() }
         .onChange(of: syncedAt) { load() }
     }
 
     private func load() {
-        if let url {
+        if let url = row.avatarURL {
             avatars.load(url)
         }
     }

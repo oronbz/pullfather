@@ -50,6 +50,7 @@ nonisolated struct PullRequest: Equatable, Sendable {
     let repository: String
     let branch: String
     let author: String
+    let authorName: String?
     let authorAvatarURL: URL?
     let createdAt: Date
     let updatedAt: Date
@@ -122,6 +123,7 @@ nonisolated enum SyncQuery {
           author {
             login
             avatarUrl(size: 60)
+            ... on User { name }
           }
           commits(last: 1) {
             nodes {
@@ -199,6 +201,7 @@ nonisolated enum SyncQuery {
         struct Author: Decodable {
             let login: String
             let avatarUrl: URL?
+            let name: String?
         }
 
         struct Commits: Decodable {
@@ -283,6 +286,7 @@ nonisolated enum SyncQuery {
                 repository: repository.nameWithOwner,
                 branch: headRefName,
                 author: author?.login ?? "ghost",
+                authorName: author?.name,
                 authorAvatarURL: author?.avatarUrl,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

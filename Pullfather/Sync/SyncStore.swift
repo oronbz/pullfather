@@ -323,6 +323,7 @@ final class SyncStore {
                     repository: pullRequest.repository,
                     branch: pullRequest.branch,
                     author: pullRequest.author,
+                    authorName: pullRequest.authorName,
                     avatarURL: pullRequest.authorAvatarURL,
                     waitingSince: waitingSince,
                     waitingTime: RelativeTime.format(waitingSince, relativeTo: now),
