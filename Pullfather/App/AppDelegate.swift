@@ -32,6 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var updateChecks: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // AppKit's undocumented tooltip delay, in milliseconds; registered here so it applies to this app only.
+        UserDefaults.standard.register(defaults: ["NSInitialToolTipDelay": 300])
         NSApp.appearance = preferences.theme.appearance
         themeUpdates = Task { [preferences] in
             for await theme in Observations({ preferences.theme }) {
