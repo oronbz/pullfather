@@ -53,39 +53,55 @@ struct PanelSection<Row: Identifiable, RowView: View>: View {
     }
 }
 
-struct PanelRow<Content: View>: View {
+/// A clickable panel row. `leading` sits outside the row's button, so its own `.help` shows: a `.help` inside a button's label never wins over the button's.
+struct PanelRow<Leading: View, Content: View>: View {
     let help: String
     let isHighlighted: Bool
     let onHover: (Bool) -> Void
     let action: () -> Void
+    @ViewBuilder let leading: Leading
     @ViewBuilder let content: Content
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                content
+        HStack(spacing: 10) {
+            leading
+            Button(action: action) {
+                HStack(spacing: 10) {
+                    content
+                }
+                .contentShape(.rect)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .contentShape(.rect)
-            .background(isHighlighted ? Palette.rowHighlight : .clear, in: .rect(cornerRadius: Noir.rowRadius))
+            .buttonStyle(.plain)
+            .help(help)
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .contentShape(.rect)
+        .onTapGesture(perform: action)
+        .background(isHighlighted ? Palette.rowHighlight : .clear, in: .rect(cornerRadius: Noir.rowRadius))
         .onHover(perform: onHover)
-        .help(help)
     }
 }
 
-struct PullRequestRow<Content: View, MenuItems: View>: View {
+extension PanelRow where Leading == EmptyView {
+    init(help: String, isHighlighted: Bool, onHover: @escaping (Bool) -> Void, action: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.init(help: help, isHighlighted: isHighlighted, onHover: onHover, action: action, leading: { EmptyView() }, content: content)
+    }
+}
+
+struct PullRequestRow<Leading: View, Content: View, MenuItems: View>: View {
     let id: PanelRowID
     let pullRequest: any ListedPullRequest
     @Binding var selection: PanelRowID?
     let actions: PanelActions
+    @ViewBuilder let leading: Leading
     @ViewBuilder let content: Content
     @ViewBuilder let menuItems: MenuItems
 
     var body: some View {
         PanelRow(help: pullRequest.title, isHighlighted: selection == id, onHover: pointerMoved, action: { actions.openPullRequest(pullRequest.url) }) {
+            leading
+        } content: {
             content
         }
         .id(id)
@@ -108,9 +124,9 @@ struct PullRequestRow<Content: View, MenuItems: View>: View {
     }
 }
 
-extension PullRequestRow where MenuItems == EmptyView {
+extension PullRequestRow where Leading == EmptyView, MenuItems == EmptyView {
     init(id: PanelRowID, pullRequest: any ListedPullRequest, selection: Binding<PanelRowID?>, actions: PanelActions, @ViewBuilder content: () -> Content) {
-        self.init(id: id, pullRequest: pullRequest, selection: selection, actions: actions, content: content, menuItems: { EmptyView() })
+        self.init(id: id, pullRequest: pullRequest, selection: selection, actions: actions, leading: { EmptyView() }, content: content, menuItems: { EmptyView() })
     }
 }
 

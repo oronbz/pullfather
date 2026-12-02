@@ -22,6 +22,7 @@ struct BusinessSection: View {
             } else {
                 PullRequestRow(id: .business(row.id), pullRequest: row, selection: $selection, actions: actions) {
                     AuthorAvatar(row: row, syncedAt: syncedAt, avatars: avatars)
+                } content: {
                     VStack(alignment: .leading, spacing: 1) {
                         RowText(title: row.title, metadata: row.reference, lineChanges: row.lineChanges, time: row.waitingTime)
                         if let answer = row.answer {
