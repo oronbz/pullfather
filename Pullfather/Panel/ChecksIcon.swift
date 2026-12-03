@@ -35,6 +35,7 @@ struct ChecksIcon: View {
             }
         }
         .frame(width: 14, height: 14)
+        .help(label)
         .accessibilityElement()
         .accessibilityLabel(label)
     }

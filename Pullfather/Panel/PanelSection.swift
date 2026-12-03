@@ -53,14 +53,15 @@ struct PanelSection<Row: Identifiable, RowView: View>: View {
     }
 }
 
-/// A clickable panel row. `leading` sits outside the row's button, so its own `.help` shows: a `.help` inside a button's label never wins over the button's.
-struct PanelRow<Leading: View, Content: View>: View {
+/// A clickable panel row. `leading` and `trailing` sit outside the row's button, so their own `.help` shows: a `.help` inside a button's label never wins over the button's.
+struct PanelRow<Leading: View, Content: View, Trailing: View>: View {
     let help: String
     let isHighlighted: Bool
     let onHover: (Bool) -> Void
     let action: () -> Void
     @ViewBuilder let leading: Leading
     @ViewBuilder let content: Content
+    @ViewBuilder let trailing: Trailing
 
     var body: some View {
         HStack(spacing: 10) {
@@ -73,6 +74,7 @@ struct PanelRow<Leading: View, Content: View>: View {
             }
             .buttonStyle(.plain)
             .help(help)
+            trailing
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -83,19 +85,20 @@ struct PanelRow<Leading: View, Content: View>: View {
     }
 }
 
-extension PanelRow where Leading == EmptyView {
+extension PanelRow where Leading == EmptyView, Trailing == EmptyView {
     init(help: String, isHighlighted: Bool, onHover: @escaping (Bool) -> Void, action: @escaping () -> Void, @ViewBuilder content: () -> Content) {
-        self.init(help: help, isHighlighted: isHighlighted, onHover: onHover, action: action, leading: { EmptyView() }, content: content)
+        self.init(help: help, isHighlighted: isHighlighted, onHover: onHover, action: action, leading: { EmptyView() }, content: content, trailing: { EmptyView() })
     }
 }
 
-struct PullRequestRow<Leading: View, Content: View, MenuItems: View>: View {
+struct PullRequestRow<Leading: View, Content: View, Trailing: View, MenuItems: View>: View {
     let id: PanelRowID
     let pullRequest: any ListedPullRequest
     @Binding var selection: PanelRowID?
     let actions: PanelActions
     @ViewBuilder let leading: Leading
     @ViewBuilder let content: Content
+    @ViewBuilder let trailing: Trailing
     @ViewBuilder let menuItems: MenuItems
 
     var body: some View {
@@ -103,6 +106,8 @@ struct PullRequestRow<Leading: View, Content: View, MenuItems: View>: View {
             leading
         } content: {
             content
+        } trailing: {
+            trailing
         }
         .id(id)
         .contextMenu {
@@ -125,8 +130,8 @@ struct PullRequestRow<Leading: View, Content: View, MenuItems: View>: View {
 }
 
 extension PullRequestRow where Leading == EmptyView, MenuItems == EmptyView {
-    init(id: PanelRowID, pullRequest: any ListedPullRequest, selection: Binding<PanelRowID?>, actions: PanelActions, @ViewBuilder content: () -> Content) {
-        self.init(id: id, pullRequest: pullRequest, selection: selection, actions: actions, leading: { EmptyView() }, content: content, menuItems: { EmptyView() })
+    init(id: PanelRowID, pullRequest: any ListedPullRequest, selection: Binding<PanelRowID?>, actions: PanelActions, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing) {
+        self.init(id: id, pullRequest: pullRequest, selection: selection, actions: actions, leading: { EmptyView() }, content: content, trailing: trailing, menuItems: { EmptyView() })
     }
 }
 

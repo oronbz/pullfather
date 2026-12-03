@@ -30,6 +30,7 @@ struct BusinessSection: View {
                         }
                     }
                     Spacer(minLength: 8)
+                } trailing: {
                     if showsChecks, let checks = row.checks {
                         ChecksIcon(checks: checks)
                     }

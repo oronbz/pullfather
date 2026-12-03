@@ -21,6 +21,7 @@ struct FamilySection: View {
                 } else if let reviewState = row.reviewState {
                     ReviewBadge(reviewState: reviewState)
                 }
+            } trailing: {
                 if row.isAutoMergeEnabled {
                     AutoMergeIcon()
                 }
