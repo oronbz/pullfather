@@ -55,6 +55,7 @@ nonisolated struct PullRequest: Equatable, Sendable {
     let createdAt: Date
     let updatedAt: Date
     let isDraft: Bool
+    let isAutoMergeEnabled: Bool
     let lineChanges: LineChanges
     let reviewDecision: ReviewActivity.Decision?
     let checks: Checks?
@@ -115,6 +116,7 @@ nonisolated enum SyncQuery {
           createdAt
           updatedAt
           isDraft
+          autoMergeRequest { enabledAt }
           additions
           deletions
           reviewDecision
@@ -241,6 +243,8 @@ nonisolated enum SyncQuery {
             let nodes: [Node]
         }
 
+        struct AutoMergeRequest: Decodable {}
+
         struct RequestedReviewer: Decodable {
             let __typename: String
             let login: String?
@@ -261,6 +265,7 @@ nonisolated enum SyncQuery {
         let createdAt: Date
         let updatedAt: Date
         let isDraft: Bool
+        let autoMergeRequest: AutoMergeRequest?
         let additions: Int
         let deletions: Int
         let reviewDecision: String?
@@ -291,6 +296,7 @@ nonisolated enum SyncQuery {
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 isDraft: isDraft,
+                isAutoMergeEnabled: autoMergeRequest != nil,
                 lineChanges: LineChanges(additions: additions, deletions: deletions),
                 reviewDecision: reviewDecision.flatMap(ReviewActivity.Decision.init),
                 checks: commits.checks,

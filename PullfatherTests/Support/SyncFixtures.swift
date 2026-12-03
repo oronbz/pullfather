@@ -94,6 +94,7 @@ nonisolated enum SyncFixtures {
               "isDraft": false,
               "headRefName": "offline-banner",
               "reviewDecision": "APPROVED",
+              "autoMergeRequest": { "enabledAt": "2026-09-21T09:41:00Z" },
               "repository": { "nameWithOwner": "corleone/casino" },
               "author": { "login": "tomhagen" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "SUCCESS" } } }] }
@@ -200,6 +201,7 @@ nonisolated struct SyncFixture {
         var createdAt: Date
         var updatedAt: Date?
         var isDraft = false
+        var isAutoMergeEnabled = false
         var additions = 0
         var deletions = 0
         var reviewDecision: String?
@@ -238,6 +240,7 @@ nonisolated struct SyncFixture {
                 "createdAt": formatter.string(from: pullRequest.createdAt),
                 "updatedAt": formatter.string(from: pullRequest.updatedAt ?? pullRequest.createdAt),
                 "isDraft": pullRequest.isDraft,
+                "autoMergeRequest": pullRequest.isAutoMergeEnabled ? ["enabledAt": formatter.string(from: pullRequest.createdAt)] : NSNull(),
                 "additions": pullRequest.additions,
                 "deletions": pullRequest.deletions,
                 "reviewDecision": pullRequest.reviewDecision ?? NSNull(),

@@ -35,7 +35,7 @@ A noir fedora with a git branch tucked in the hatband like a feather. The branch
 | Hat black | `#1D1818` (crown), `#121010` (brim) | Icon |
 | Bone | `#EDE3D1` | Hatband, branch |
 | Commit red | `#B3202A` | Branch tip node, accent |
-| Brass | `#C9A45C` | Popover section labels |
+| Brass | `#C9A45C` | Popover section labels, Auto-merge icon (`arrow.triangle.merge`, 13pt bold) |
 | Popover surface | `rgba(33,27,25,0.94)` | Popover background |
 | Text primary / secondary / muted | `#F2E9DA` / `#B8AB98` / `#9C9083` | Popover text; secondary is also the Re-requested badge |
 | Checks pass / running / fail | `#4FA464` / `#4F8FD9` / `#D9534A` | Status icons (check / ring / cross); running blue is also the Commented badge |
@@ -47,7 +47,7 @@ A noir fedora with a git branch tucked in the hatband like a feather. The branch
 - Header: mini app icon, "The Pullfather" in Playfair Display 700 at 20pt, tagline in Playfair Display italic at 13pt, refresh button.
 - **BUSINESS**: PRs awaiting your review (avatar, title, repo #number · +added −removed · age, CI status). A PR other reviewers have answered gets a third line at metadata size: the Answer in its Family badge colour, semibold, then "by" and up to two reviewers with a count of the rest, in muted text ("Approved by tessio, hagen +2").
 - With nothing awaiting review, Business shows `EmptyBusiness.svg` at 80pt, centred above "No favors asked. Enjoy the cannoli." Family's empty line stays plain text.
-- **FAMILY**: your own PRs (title, repo #number · +added −removed · age, review badge, CI status).
+- **FAMILY**: your own PRs (title, repo #number · +added −removed · age, review badge, Auto-merge icon when it's on, CI status).
 - Line changes sit between the number and the age, and the age is in muted text. Line changes are in additions green and deletions red, abbreviated past 999 (`+1.2k`). When the row is too narrow, they drop out rather than truncate the repo and number.
 - Footer: Open GitHub ⌘O, Settings… ⌘,, Quit The Pullfather ⌘Q. When a newer release is out, "Update to x.y.z" ⌘U comes first: clicking it downloads the release with Homebrew, quits, upgrades and relaunches; right-clicking offers the release notes and the upgrade command to copy. The same update also shows as a dismissible row at the top of the list, styled like the notifications hint; dismissing it hides that version for good, until a newer one is published.
 - Body text uses the system font (SF Pro) at 13pt, with 11.5pt metadata. Width 384pt, corner radius 12, row radius 7.

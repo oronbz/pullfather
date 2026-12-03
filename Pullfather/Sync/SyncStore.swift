@@ -348,6 +348,7 @@ final class SyncStore {
                     lastActivity: RelativeTime.format(pullRequest.updatedAt, relativeTo: now),
                     lineChanges: pullRequest.lineChanges,
                     isDraft: pullRequest.isDraft,
+                    isAutoMergeEnabled: pullRequest.isAutoMergeEnabled,
                     reviewState: ReviewActivity(pullRequest, fetchedReviews[pullRequest.id] ?? FetchedReviews(), viewer: result.viewer).state,
                     checks: pullRequest.checks
                 )

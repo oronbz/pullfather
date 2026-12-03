@@ -12,11 +12,11 @@ extension BusinessRow {
 }
 
 extension FamilyRow {
-    static func fixture(_ number: Int, title: String = "Add offline banner", reviewState: ReviewState? = .approved) -> FamilyRow {
+    static func fixture(_ number: Int, title: String = "Add offline banner", reviewState: ReviewState? = .approved, isAutoMergeEnabled: Bool = false) -> FamilyRow {
         FamilyRow(
             id: "PR_\(number)", number: number, title: title, url: URL(string: "https://github.com/corleone/casino/pull/\(number)")!,
             repository: "corleone/casino", branch: "offline-banner", lastActivity: "now",
-            lineChanges: LineChanges(additions: 2, deletions: 4), isDraft: false, reviewState: reviewState, checks: nil
+            lineChanges: LineChanges(additions: 2, deletions: 4), isDraft: false, isAutoMergeEnabled: isAutoMergeEnabled, reviewState: reviewState, checks: nil
         )
     }
 }

@@ -288,6 +288,12 @@ final class SyncStoreTests: SyncStoreTestCase {
         #expect(store.family?.map(\.isDraft) == [true, false, false])
     }
 
+    @Test func familyRowsFlagAutoMerge() async throws {
+        let store = try await sync(SyncFixtures.recorded)
+
+        #expect(store.family?.map(\.isAutoMergeEnabled) == [false, false, true])
+    }
+
     @Test(arguments: [
         (.business, "1"),
         (.family, "2"),

@@ -44,6 +44,10 @@ An approval, a request for changes or a dismissed review, dated when it was subm
 The combined CI result on a pull request's latest commit: passing, running, or failing.
 _Avoid_: Build, CI status, pipeline
 
+**Auto-merge**:
+GitHub's setting that merges a pull request by itself once its required reviews and Checks pass. A Family pull request with it on shows an Auto-merge icon after its Review State.
+_Avoid_: Merge queue
+
 **Line Changes**:
 The lines a pull request adds and removes across its whole diff, shown as +added −removed.
 _Avoid_: Diff size, diffstat

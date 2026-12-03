@@ -21,6 +21,9 @@ struct FamilySection: View {
                 } else if let reviewState = row.reviewState {
                     ReviewBadge(reviewState: reviewState)
                 }
+                if row.isAutoMergeEnabled {
+                    AutoMergeIcon()
+                }
                 if showsChecks, let checks = row.checks {
                     ChecksIcon(checks: checks)
                 }
