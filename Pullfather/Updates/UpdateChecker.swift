@@ -35,6 +35,9 @@ final class UpdateChecker {
 
     private var latestNewerRelease: Release?
     private var dismissedVersion: String?
+    private(set) var isChecking = false
+    /// Whether the last check that could ask GitHub failed to learn the latest release.
+    private(set) var lastCheckFailed = false
 
     var newerRelease: Release? {
         account.token == nil ? nil : latestNewerRelease
@@ -93,20 +96,26 @@ final class UpdateChecker {
         if let inFlight {
             return inFlight
         }
+        isChecking = true
         let task = Task {
             await checkLatestRelease()
             inFlight = nil
+            isChecking = false
         }
         inFlight = task
         return task
     }
 
     private func checkLatestRelease() async {
-        guard let token = account.token, let running = Version(runningVersion),
-              let data = try? await account.makeTransport(token).send(.listingReleases(of: Self.repository)),
+        guard let token = account.token, let running = Version(runningVersion) else { return }
+        guard let data = try? await account.makeTransport(token).send(.listingReleases(of: Self.repository)),
               let releases = try? JSONDecoder().decode([PublishedRelease].self, from: data)
-        else { return }
+        else {
+            lastCheckFailed = true
+            return
+        }
         lastCheckedAt = now()
+        lastCheckFailed = false
         let latest = releases
             .filter { !$0.draft && !$0.prerelease }
             .compactMap { release in Version(release.tagName).map { (version: $0, url: release.htmlURL) } }

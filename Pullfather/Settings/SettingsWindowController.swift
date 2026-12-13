@@ -9,18 +9,22 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let launchAtLogin: LaunchAtLogin
     private let activation: ActivationHandoff
     private let version: String
+    private let updates: UpdateChecker
+    private let upgrader: Upgrader
 
-    init(account: Account, preferences: Preferences, notifications: NotificationAccess, launchAtLogin: LaunchAtLogin, activation: ActivationHandoff, version: String) {
+    init(account: Account, preferences: Preferences, notifications: NotificationAccess, launchAtLogin: LaunchAtLogin, activation: ActivationHandoff, version: String, updates: UpdateChecker, upgrader: Upgrader) {
         self.account = account
         self.preferences = preferences
         self.notifications = notifications
         self.launchAtLogin = launchAtLogin
         self.activation = activation
         self.version = version
+        self.updates = updates
+        self.upgrader = upgrader
     }
 
     private lazy var window: NSWindow = {
-        let controller = NSHostingController(rootView: SettingsView(account: account, preferences: preferences, notifications: notifications, launchAtLogin: launchAtLogin, version: version))
+        let controller = NSHostingController(rootView: SettingsView(account: account, preferences: preferences, notifications: notifications, launchAtLogin: launchAtLogin, version: version, updates: updates, upgrader: upgrader))
         controller.sizingOptions = .preferredContentSize
         let window = NSWindow(contentViewController: controller)
         window.title = "Settings"
@@ -55,6 +59,8 @@ struct SettingsView: View {
     let notifications: NotificationAccess
     let launchAtLogin: LaunchAtLogin
     let version: String
+    let updates: UpdateChecker
+    let upgrader: Upgrader
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -69,7 +75,7 @@ struct SettingsView: View {
             SyncPane(preferences: preferences)
             AppearancePane(preferences: preferences)
             MenuBarPane(preferences: preferences)
-            GeneralPane(launchAtLogin: launchAtLogin, version: version)
+            GeneralPane(account: account, launchAtLogin: launchAtLogin, version: version, updates: updates, upgrader: upgrader)
         }
         .padding(.horizontal, 20)
         .padding(.top, 4)
@@ -278,8 +284,12 @@ private struct MenuBarPane: View {
 }
 
 private struct GeneralPane: View {
+    let account: Account
     let launchAtLogin: LaunchAtLogin
     let version: String
+    let updates: UpdateChecker
+    let upgrader: Upgrader
+    @State private var hasChecked = false
 
     var body: some View {
         NoirSection(title: "General") {
@@ -320,15 +330,49 @@ private struct GeneralPane: View {
                 Text(version)
                     .foregroundStyle(Palette.textSecondary)
                     .textSelection(.enabled)
+                if let checkResult {
+                    Text("· \(checkResult)")
+                        .foregroundStyle(Palette.textSecondary)
+                }
+                updateButton
+            }
+            if let failure = upgrader.failure {
+                Text(failure)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(Palette.checksFailing)
+                    .padding(.horizontal, 10)
             }
         }
+    }
+
+    @ViewBuilder
+    private var updateButton: some View {
+        if let release = updates.newerRelease {
+            Button(upgrader.isUpgrading ? "Updating…" : "Update to \(release.version)") { upgrader.upgrade() }
+                .buttonStyle(.noir)
+                .disabled(upgrader.isUpgrading)
+                .help("Upgrade with Homebrew and relaunch")
+        } else {
+            Button(updates.isChecking ? "Checking…" : "Check for Updates") {
+                hasChecked = true
+                updates.check()
+            }
+            .buttonStyle(.noir)
+            .disabled(updates.isChecking || account.token == nil)
+            .help(account.token == nil ? "Sign in to check for updates" : "")
+        }
+    }
+
+    private var checkResult: String? {
+        guard hasChecked, !updates.isChecking, updates.newerRelease == nil else { return nil }
+        return updates.lastCheckFailed ? "Couldn't check" : "Up to date"
     }
 }
 
 #if DEBUG
 #Preview("Signed out") {
     BothAppearances {
-        SettingsView(account: .preview(signedIn: false), preferences: .preview, notifications: .preview(isOff: false), launchAtLogin: LaunchAtLogin(), version: "0.4.0")
+        SettingsView(account: .preview(signedIn: false), preferences: .preview, notifications: .preview(isOff: false), launchAtLogin: LaunchAtLogin(), version: "0.4.0", updates: .preview(), upgrader: .preview())
             .frame(minHeight: 370, maxHeight: .infinity, alignment: .top)
             .background(Palette.windowSurface)
     }
@@ -336,7 +380,7 @@ private struct GeneralPane: View {
 
 #Preview("Signed in") {
     BothAppearances {
-        SettingsView(account: .preview(signedIn: true), preferences: .preview, notifications: .preview(isOff: true), launchAtLogin: LaunchAtLogin(), version: "0.4.0")
+        SettingsView(account: .preview(signedIn: true), preferences: .preview, notifications: .preview(isOff: true), launchAtLogin: LaunchAtLogin(), version: "0.4.0", updates: .preview(), upgrader: .preview())
             .fixedSize()
     }
 }

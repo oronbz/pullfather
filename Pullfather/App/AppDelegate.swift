@@ -18,7 +18,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notifications: notifications,
         launchAtLogin: launchAtLogin,
         activation: activation,
-        version: version
+        version: version,
+        updates: updates,
+        upgrader: upgrader
     )
     private var panelController: PanelController?
     private lazy var syncTriggers = SyncTriggers(store: store)

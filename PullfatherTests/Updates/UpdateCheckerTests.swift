@@ -67,6 +67,29 @@ final class UpdateCheckerTests {
         #expect(checker.newerRelease?.version == "0.4.0")
     }
 
+    @Test func aFailedCheckIsReportedUntilTheNextGoodOne() async throws {
+        publish(ReleaseFixture(tag: "v0.3.0"))
+        github.fail(with: .offline)
+        let checker = try makeChecker(runningVersion: "0.3.0")
+
+        await checker.check().value
+        #expect(checker.lastCheckFailed)
+
+        github.fail(with: nil)
+        await checker.check().value
+        #expect(!checker.lastCheckFailed)
+        #expect(!checker.isChecking)
+    }
+
+    @Test func aCheckWhileSignedOutIsNotAFailure() async throws {
+        publish(ReleaseFixture(tag: "v0.4.0"))
+        let checker = try makeChecker(signedIn: false)
+
+        await checker.check().value
+
+        #expect(!checker.lastCheckFailed)
+    }
+
     @Test(arguments: [GitHubFailure.offline, .rateLimited(resetsAt: nil), .unauthorised, .other("Boom")])
     func aFailedCheckOffersNoUpdate(failure: GitHubFailure) async throws {
         publish(ReleaseFixture(tag: "v0.4.0"))
