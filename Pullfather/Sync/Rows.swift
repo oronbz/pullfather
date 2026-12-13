@@ -53,6 +53,8 @@ struct FamilyRow: Identifiable, Equatable, ListedPullRequest {
     let isDraft: Bool
     let isAutoMergeEnabled: Bool
     let reviewState: ReviewState?
+    /// The person whose Feedback most recently gave `reviewState`.
+    let reviewer: String?
     let checks: Checks?
 
     var reference: String {
@@ -89,17 +91,17 @@ extension BusinessRow {
 extension FamilyRow {
     static let previews = [
         FamilyRow(id: "6", number: 97, title: "Sketch the olive oil import pipeline", url: URL(string: "https://github.com/corleone/olive-oil/pull/97")!,
-                  repository: "corleone/olive-oil", branch: "olive-oil-import", lastActivity: "30m", lineChanges: LineChanges(additions: 530, deletions: 0), isDraft: true, isAutoMergeEnabled: false, reviewState: nil, checks: nil),
+                  repository: "corleone/olive-oil", branch: "olive-oil-import", lastActivity: "30m", lineChanges: LineChanges(additions: 530, deletions: 0), isDraft: true, isAutoMergeEnabled: false, reviewState: nil, reviewer: nil, checks: nil),
         FamilyRow(id: "5", number: 1084, title: "Refactor push routing", url: URL(string: "https://github.com/corleone/casino/pull/1084")!,
-                  repository: "corleone/casino", branch: "push-routing", lastActivity: "1d", lineChanges: LineChanges(additions: 214, deletions: 377), isDraft: false, isAutoMergeEnabled: false, reviewState: .changesRequested, checks: .failing),
+                  repository: "corleone/casino", branch: "push-routing", lastActivity: "1d", lineChanges: LineChanges(additions: 214, deletions: 377), isDraft: false, isAutoMergeEnabled: false, reviewState: .changesRequested, reviewer: "tessio", checks: .failing),
         FamilyRow(id: "4", number: 1079, title: "Add offline banner", url: URL(string: "https://github.com/corleone/casino/pull/1079")!,
-                  repository: "corleone/casino", branch: "offline-banner", lastActivity: "3d", lineChanges: LineChanges(additions: 86, deletions: 9), isDraft: false, isAutoMergeEnabled: true, reviewState: .approved, checks: .passing),
+                  repository: "corleone/casino", branch: "offline-banner", lastActivity: "3d", lineChanges: LineChanges(additions: 86, deletions: 9), isDraft: false, isAutoMergeEnabled: true, reviewState: .approved, reviewer: "clemenza", checks: .passing),
         FamilyRow(id: "7", number: 1102, title: "Tidy up the casino ledger", url: URL(string: "https://github.com/corleone/casino/pull/1102")!,
-                  repository: "corleone/casino", branch: "casino-ledger", lastActivity: "1w", lineChanges: LineChanges(additions: 31, deletions: 58), isDraft: false, isAutoMergeEnabled: false, reviewState: .commented, checks: .running),
+                  repository: "corleone/casino", branch: "casino-ledger", lastActivity: "1w", lineChanges: LineChanges(additions: 31, deletions: 58), isDraft: false, isAutoMergeEnabled: false, reviewState: .commented, reviewer: "fredo", checks: .running),
         FamilyRow(id: "8", number: 1110, title: "Move the olive oil invoices to the new ledger", url: URL(string: "https://github.com/corleone/olive-oil/pull/1110")!,
-                  repository: "corleone/olive-oil", branch: "olive-oil-invoices", lastActivity: "2w", lineChanges: LineChanges(additions: 12, deletions: 3), isDraft: false, isAutoMergeEnabled: false, reviewState: .reRequested, checks: .passing),
+                  repository: "corleone/olive-oil", branch: "olive-oil-invoices", lastActivity: "2w", lineChanges: LineChanges(additions: 12, deletions: 3), isDraft: false, isAutoMergeEnabled: false, reviewState: .reRequested, reviewer: nil, checks: .passing),
         FamilyRow(id: "9", number: 1113, title: "Retire the old switchboard", url: URL(string: "https://github.com/corleone/casino/pull/1113")!,
-                  repository: "corleone/casino", branch: "retire-switchboard", lastActivity: "3w", lineChanges: LineChanges(additions: 0, deletions: 412), isDraft: false, isAutoMergeEnabled: false, reviewState: nil, checks: .passing),
+                  repository: "corleone/casino", branch: "retire-switchboard", lastActivity: "3w", lineChanges: LineChanges(additions: 0, deletions: 412), isDraft: false, isAutoMergeEnabled: false, reviewState: nil, reviewer: nil, checks: .passing),
     ]
 }
 #endif

@@ -35,6 +35,18 @@ struct NoticeTests {
         #expect(notice.opens == .pullRequest(URL(string: "https://github.com/corleone/casino/pull/1079")!))
     }
 
+    @Test(arguments: [
+        (ReviewState.approved, "clemenza accepted your offer"),
+        (.changesRequested, "clemenza wants to renegotiate"),
+        (.commented, "clemenza has notes"),
+    ])
+    func oneVerdictNamesItsReviewer(reviewState: ReviewState, title: String) throws {
+        let notice = try #require(Notice(verdicts: [FamilyRow.fixture(1079, title: "Add offline banner", reviewState: reviewState, reviewer: "clemenza")]))
+
+        #expect(notice.title == title)
+        #expect(notice.body == "corleone/casino #1079 · Add offline banner")
+    }
+
     @Test func oneRequestForChangesNamesThePullRequestAndOpensIt() throws {
         let notice = try #require(Notice(verdicts: [FamilyRow.fixture(1084, title: "Refactor push routing", reviewState: .changesRequested)]))
 

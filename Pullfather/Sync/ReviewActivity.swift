@@ -52,6 +52,7 @@ nonisolated struct ReviewActivity: Equatable, Sendable {
     /// A comment on a review thread by anyone but the viewer, dated when its review was submitted.
     struct Comment: Equatable, Sendable {
         let at: Date
+        let author: String?
         let isFromBot: Bool
     }
 
@@ -73,7 +74,7 @@ nonisolated struct ReviewActivity: Equatable, Sendable {
         threads = fetched.threads.map { thread in
             Thread(
                 isResolved: thread.isResolved,
-                feedback: thread.comments.filter { $0.author?.login != viewer }.map { Comment(at: $0.publishedAt, isFromBot: $0.author?.isBot ?? false) }
+                feedback: thread.comments.filter { $0.author?.login != viewer }.map { Comment(at: $0.publishedAt, author: $0.author?.login, isFromBot: $0.author?.isBot ?? false) }
             )
         }
         requests = pullRequest.reviewRequests.filter { $0.reviewer != .other }.map(\.requestedAt)
@@ -108,6 +109,21 @@ nonisolated struct ReviewActivity: Equatable, Sendable {
         // A comment already resolved is dealt with, so only standing Feedback can take the pull request back from the reviewers.
         let standingFeedback = reviews.map(\.submittedAt) + threads.filter { !$0.isResolved }.flatMap(\.feedback).map(\.at)
         return standingFeedback.allSatisfy { $0 < latestRequest }
+    }
+
+    /// The person whose Feedback most recently gave the Review State, if one did.
+    var reviewer: String? {
+        let given: [(login: String?, at: Date)] = switch state {
+        case .approved: decisions(.approved)
+        case .changesRequested: decisions(.changesRequested)
+        case .commented: threads.filter { !$0.isResolved }.flatMap(\.feedback).filter { !$0.isFromBot }.map { ($0.author, $0.at) }
+        case .reRequested, nil: []
+        }
+        return given.max { $0.at < $1.at }?.login
+    }
+
+    private func decisions(_ outcome: Outcome) -> [(login: String?, at: Date)] {
+        reviews.filter { $0.outcome == outcome && $0.author?.isBot == false }.map { ($0.author?.login, $0.submittedAt) }
     }
 
     private var isChangesRequested: Bool {

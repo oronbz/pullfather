@@ -14,6 +14,51 @@ final class VerdictTests: SyncStoreTestCase {
         #expect(verdicts == [["PR_1"]])
     }
 
+    @Test func anApprovalIsGivenByTheLatestPersonToApprove() async throws {
+        let github = makeGitHub(SyncFixture(authored: [family(1)]).data)
+        let store = try makeStore(github)
+        await store.requestSync().value
+
+        github.respond(with: SyncFixture(authored: [family(1, reviews: [
+            review("APPROVED", minutesAgo: 30, by: "clemenza"),
+            review("APPROVED", minutesAgo: 10, by: "copilot-pull-request-reviewer", isBot: true),
+            review("APPROVED", minutesAgo: 60, by: "tessio"),
+        ])]).data)
+        await store.requestSync().value
+
+        #expect(store.family?.first?.reviewer == "clemenza")
+    }
+
+    @Test func aRequestForChangesIsGivenByTheLatestPersonToAskForThem() async throws {
+        let store = try await sync(SyncFixture(authored: [family(1, reviews: [
+            review("APPROVED", minutesAgo: 5, by: "clemenza"),
+            review("CHANGES_REQUESTED", minutesAgo: 30, by: "tessio"),
+            review("CHANGES_REQUESTED", minutesAgo: 60, by: "fredo"),
+        ])]).data)
+
+        #expect(store.family?.first?.reviewState == .changesRequested)
+        #expect(store.family?.first?.reviewer == "tessio")
+    }
+
+    @Test func notesAreGivenByTheLatestPersonToCommentOnAnUnresolvedThread() async throws {
+        let store = try await sync(SyncFixture(authored: [family(1, threads: [
+            thread(("tessio", 30)),
+            thread(resolved: true, ("clemenza", 5)),
+            thread(("fredo", 60), ("tomhagen", 1)),
+        ])]).data)
+
+        #expect(store.family?.first?.reviewState == .commented)
+        #expect(store.family?.first?.reviewer == "tessio")
+    }
+
+    @Test func onlyABotsNotesNameNoReviewer() async throws {
+        let copilot = SyncFixture.Thread(comments: [SyncFixture.Comment(author: "copilot-pull-request-reviewer", at: ago(minutes: 30), isBot: true)])
+        let store = try await sync(SyncFixture(authored: [family(1, threads: [copilot])]).data)
+
+        #expect(store.family?.first?.reviewState == .commented)
+        #expect(store.family?.first?.reviewer == nil)
+    }
+
     @Test func changesRequestedAfterAnApprovalIsAVerdict() async throws {
         let github = makeGitHub(SyncFixture(authored: [family(1, reviews: [review("APPROVED")])]).data)
         let store = try makeStore(github)

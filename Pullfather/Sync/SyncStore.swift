@@ -338,7 +338,8 @@ final class SyncStore {
         family = result.family
             .sorted { ($0.updatedAt, $0.number) > ($1.updatedAt, $1.number) }
             .map { pullRequest in
-                FamilyRow(
+                let activity = ReviewActivity(pullRequest, fetchedReviews[pullRequest.id] ?? FetchedReviews(), viewer: result.viewer)
+                return FamilyRow(
                     id: pullRequest.id,
                     number: pullRequest.number,
                     title: pullRequest.title,
@@ -349,7 +350,8 @@ final class SyncStore {
                     lineChanges: pullRequest.lineChanges,
                     isDraft: pullRequest.isDraft,
                     isAutoMergeEnabled: pullRequest.isAutoMergeEnabled,
-                    reviewState: ReviewActivity(pullRequest, fetchedReviews[pullRequest.id] ?? FetchedReviews(), viewer: result.viewer).state,
+                    reviewState: activity.state,
+                    reviewer: activity.reviewer,
                     checks: pullRequest.checks
                 )
             }
