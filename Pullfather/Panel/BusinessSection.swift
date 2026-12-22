@@ -24,7 +24,9 @@ struct BusinessSection: View {
                     AuthorAvatar(row: row, syncedAt: syncedAt, avatars: avatars)
                 } content: {
                     VStack(alignment: .leading, spacing: 1) {
-                        RowText(title: row.title, metadata: row.reference, lineChanges: row.lineChanges, time: row.waitingTime)
+                        RowText(title: row.title) {
+                            PullRequestMetadata(pullRequest: row, time: row.waitingTime)
+                        }
                         if let answer = row.answer {
                             AnswerLine(answer: answer)
                         }

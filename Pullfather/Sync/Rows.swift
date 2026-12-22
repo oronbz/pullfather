@@ -1,13 +1,19 @@
 import Foundation
 
 protocol ListedPullRequest {
+    var number: Int { get }
     var title: String { get }
     var url: URL { get }
     var repository: String { get }
     var branch: String { get }
+    var lineChanges: LineChanges { get }
 }
 
 extension ListedPullRequest {
+    var reference: String {
+        "\(repository) #\(number)"
+    }
+
     var repositoryURL: URL {
         URL(string: "https://github.com")!.appending(path: repository)
     }
@@ -31,10 +37,6 @@ struct BusinessRow: Identifiable, Equatable, ListedPullRequest {
     var isRequestedByName: Bool
     let isRequestedThroughTeam: Bool
 
-    var reference: String {
-        "\(repository) #\(number)"
-    }
-
     var authorDescription: String {
         guard let authorName, !authorName.isEmpty else { return author }
         return "\(authorName) (\(author))"
@@ -56,10 +58,6 @@ struct FamilyRow: Identifiable, Equatable, ListedPullRequest {
     /// The person whose Feedback most recently gave `reviewState`.
     let reviewer: String?
     let checks: Checks?
-
-    var reference: String {
-        "\(repository) #\(number)"
-    }
 
     func isVerdict(since previous: ReviewState?) -> Bool {
         reviewState != nil && reviewState != .reRequested && reviewState != previous

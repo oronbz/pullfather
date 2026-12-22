@@ -135,39 +135,48 @@ extension PullRequestRow where Leading == EmptyView, MenuItems == EmptyView {
     }
 }
 
-struct RowText: View {
+struct RowText<Metadata: View>: View {
     let title: String
-    let metadata: String
-    var lineChanges: LineChanges?
-    var time: String?
+    @ViewBuilder let metadata: Metadata
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title)
                 .font(.system(size: 13))
                 .foregroundStyle(Palette.textPrimary)
-            ViewThatFits(in: .horizontal) {
-                if let lineChanges {
-                    metadataText(lineChanges: lineChanges)
-                        .accessibilityLabel([metadata, "\(lineChanges.additions) lines added, \(lineChanges.deletions) removed", time].compactMap(\.self).joined(separator: ", "))
-                }
-                metadataText(lineChanges: nil)
-            }
-            .font(.system(size: 11.5))
-            .monospacedDigit()
-            .foregroundStyle(Palette.textSecondary)
+            metadata
+                .font(.system(size: 11.5))
+                .monospacedDigit()
+                .foregroundStyle(Palette.textSecondary)
         }
         .lineLimit(1)
     }
+}
 
-    private func metadataText(lineChanges: LineChanges?) -> Text {
-        var text = Text(metadata)
-        if let lineChanges {
-            text = Text("\(text) · \(Text(lineChanges.addedText).foregroundStyle(Palette.additions)) \(Text(lineChanges.removedText).foregroundStyle(Palette.deletions))")
-        }
-        if let time {
-            text = Text("\(text) · \(Text(time).foregroundStyle(Palette.textMuted))")
-        }
-        return text
+extension RowText where Metadata == Text {
+    init(title: String, metadata: String) {
+        self.init(title: title) { Text(metadata) }
     }
+}
+
+/// The repository, number, line changes and age of a pull request. Only the repository truncates.
+struct PullRequestMetadata: View {
+    let pullRequest: any ListedPullRequest
+    let time: String
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(pullRequest.repository)
+                .truncationMode(.head)
+            Text(" #\(String(pullRequest.number)) · \(added) \(removed) · \(age)")
+                .fixedSize()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(pullRequest.reference), \(lineChanges.additions) lines added, \(lineChanges.deletions) removed, \(time)")
+    }
+
+    private var lineChanges: LineChanges { pullRequest.lineChanges }
+    private var added: Text { Text(lineChanges.addedText).foregroundStyle(Palette.additions) }
+    private var removed: Text { Text(lineChanges.removedText).foregroundStyle(Palette.deletions) }
+    private var age: Text { Text(time).foregroundStyle(Palette.textMuted) }
 }
