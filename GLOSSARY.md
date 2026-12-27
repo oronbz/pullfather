@@ -45,8 +45,12 @@ The combined CI result on a pull request's latest commit: passing, running, or f
 _Avoid_: Build, CI status, pipeline
 
 **Auto-merge**:
-GitHub's setting that merges a pull request by itself once its required reviews and Checks pass. A Family pull request with it on shows an Auto-merge icon after its Review State; the row's context menu turns it on, with the merge method GitHub would use for you there, or off, whenever GitHub lets you.
+GitHub's setting that merges a pull request by itself once its required reviews and Checks pass. A Family pull request with it on shows an Auto-merge icon after its Review State.
 _Avoid_: Merge queue
+
+**Main Action**:
+What GitHub's own main button would do on a Family pull request, offered in its row's context menu, the first that holds of: Ready for review on a draft; Disable auto-merge when Auto-merge is on; a merge, when GitHub would accept one from you now, even with Checks it doesn't require failing or running; or Enable auto-merge. Greyed out when GitHub doesn't let you do it. A merge uses the merge method GitHub would pick for you there, asks first, and is limited to the commit the last Sync saw; it is never offered where the base branch has a merge queue or only an administrator could bypass its rules.
+_Avoid_: CTA, next step
 
 **Line Changes**:
 The lines a pull request adds and removes across its whole diff, shown as +added −removed.

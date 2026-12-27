@@ -18,7 +18,10 @@ struct BusinessSection: View {
             rows: rows
         ) { row in
             if approvalCandidate == row.id {
-                ApprovalConfirmation(row: row, syncedAt: syncedAt, avatars: avatars, approve: { actions.approve(row.id) }, cancel: { approvalCandidate = nil })
+                ConfirmationRow(id: .business(row.id), confirmTitle: "Approve", confirm: { actions.approve(row.id) }, cancel: { approvalCandidate = nil }) {
+                    AuthorAvatar(row: row, syncedAt: syncedAt, avatars: avatars)
+                    RowText(title: "Approve #\(row.number)?", metadata: row.title)
+                }
             } else {
                 PullRequestRow(id: .business(row.id), pullRequest: row, selection: $selection, actions: actions) {
                     AuthorAvatar(row: row, syncedAt: syncedAt, avatars: avatars)
@@ -65,30 +68,6 @@ private struct AnswerLine: View {
         case .changesRequested: Palette.amber
         case .commented: Palette.checksRunning
         }
-    }
-}
-
-private struct ApprovalConfirmation: View {
-    let row: BusinessRow
-    let syncedAt: Date?
-    let avatars: AvatarCache
-    let approve: () -> Void
-    let cancel: () -> Void
-
-    var body: some View {
-        HStack(spacing: 10) {
-            AuthorAvatar(row: row, syncedAt: syncedAt, avatars: avatars)
-            RowText(title: "Approve #\(row.number)?", metadata: row.title)
-            Spacer(minLength: 8)
-            Button("Cancel", action: cancel)
-                .buttonStyle(NoirButtonStyle(height: 22))
-            Button("Approve", action: approve)
-                .buttonStyle(NoirButtonStyle(prominent: true, height: 22))
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(Palette.rowHighlight, in: .rect(cornerRadius: Noir.rowRadius))
-        .id(PanelRowID.business(row.id))
     }
 }
 

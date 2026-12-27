@@ -56,9 +56,10 @@ nonisolated struct PullRequest: Equatable, Sendable {
     let updatedAt: Date
     let isDraft: Bool
     let isAutoMergeEnabled: Bool
-    let canSwitchAutoMerge: Bool
-    /// GitHub's `PullRequestMergeMethod` its own merge button would use: the viewer's last one, or the repository's default.
-    let mergeMethod: String
+    let mainAction: MainAction
+    let canPerformMainAction: Bool
+    /// The one GitHub's own merge button would use: the viewer's last one, or the repository's default.
+    let mergeMethod: MergeMethod
     let lineChanges: LineChanges
     let reviewDecision: ReviewActivity.Decision?
     let checks: Checks?
@@ -122,11 +123,15 @@ nonisolated enum SyncQuery {
           autoMergeRequest { enabledAt }
           viewerCanEnableAutoMerge
           viewerCanDisableAutoMerge
+          viewerCanUpdate
+          mergeStateStatus
+          isMergeQueueEnabled
+          headRefOid
           additions
           deletions
           reviewDecision
           headRefName
-          repository { nameWithOwner viewerDefaultMergeMethod }
+          repository { nameWithOwner viewerDefaultMergeMethod viewerPermission }
           author {
             login
             avatarUrl(size: 60)
@@ -204,6 +209,11 @@ nonisolated enum SyncQuery {
         struct Repository: Decodable {
             let nameWithOwner: String
             let viewerDefaultMergeMethod: String
+            let viewerPermission: String?
+
+            var canMerge: Bool {
+                ["WRITE", "MAINTAIN", "ADMIN"].contains(viewerPermission)
+            }
         }
 
         struct Author: Decodable {
@@ -274,6 +284,10 @@ nonisolated enum SyncQuery {
         let autoMergeRequest: AutoMergeRequest?
         let viewerCanEnableAutoMerge: Bool
         let viewerCanDisableAutoMerge: Bool
+        let viewerCanUpdate: Bool
+        let mergeStateStatus: String
+        let isMergeQueueEnabled: Bool
+        let headRefOid: String
         let additions: Int
         let deletions: Int
         let reviewDecision: String?
@@ -287,6 +301,22 @@ nonisolated enum SyncQuery {
         private var requests: [ReviewRequest] {
             (timelineItems?.nodes ?? []).map {
                 ReviewRequest(reviewer: $0.requestedReviewer?.reviewer ?? .other, requestedAt: $0.createdAt)
+            }
+        }
+
+        private var isReadyToMerge: Bool {
+            ["CLEAN", "UNSTABLE", "HAS_HOOKS"].contains(mergeStateStatus) && repository.canMerge && !isMergeQueueEnabled
+        }
+
+        private var mainAction: (action: MainAction, isAllowed: Bool) {
+            if isDraft {
+                (.markReadyForReview, viewerCanUpdate)
+            } else if autoMergeRequest != nil {
+                (.disableAutoMerge, viewerCanDisableAutoMerge)
+            } else if isReadyToMerge {
+                (.merge(head: headRefOid), true)
+            } else {
+                (.enableAutoMerge, viewerCanEnableAutoMerge)
             }
         }
 
@@ -305,8 +335,9 @@ nonisolated enum SyncQuery {
                 updatedAt: updatedAt,
                 isDraft: isDraft,
                 isAutoMergeEnabled: autoMergeRequest != nil,
-                canSwitchAutoMerge: autoMergeRequest == nil ? viewerCanEnableAutoMerge : viewerCanDisableAutoMerge,
-                mergeMethod: repository.viewerDefaultMergeMethod,
+                mainAction: mainAction.action,
+                canPerformMainAction: mainAction.isAllowed,
+                mergeMethod: MergeMethod(rawValue: repository.viewerDefaultMergeMethod) ?? .merge,
                 lineChanges: LineChanges(additions: additions, deletions: deletions),
                 reviewDecision: reviewDecision.flatMap(ReviewActivity.Decision.init),
                 checks: commits.checks,

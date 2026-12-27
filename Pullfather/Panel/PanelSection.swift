@@ -135,6 +135,30 @@ extension PullRequestRow where Leading == EmptyView {
     }
 }
 
+/// Takes a row's place to ask before an action that can't be undone.
+struct ConfirmationRow<Content: View>: View {
+    let id: PanelRowID
+    let confirmTitle: String
+    let confirm: () -> Void
+    let cancel: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        HStack(spacing: 10) {
+            content
+            Spacer(minLength: 8)
+            Button("Cancel", action: cancel)
+                .buttonStyle(NoirButtonStyle(height: 22))
+            Button(confirmTitle, action: confirm)
+                .buttonStyle(NoirButtonStyle(prominent: true, height: 22))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Palette.rowHighlight, in: .rect(cornerRadius: Noir.rowRadius))
+        .id(id)
+    }
+}
+
 struct RowText<Metadata: View>: View {
     let title: String
     @ViewBuilder let metadata: Metadata

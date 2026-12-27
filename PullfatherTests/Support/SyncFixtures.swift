@@ -21,9 +21,13 @@ nonisolated enum SyncFixtures {
               "isDraft": false,
               "viewerCanEnableAutoMerge": false,
               "viewerCanDisableAutoMerge": false,
+              "viewerCanUpdate": true,
+              "mergeStateStatus": "BLOCKED",
+              "isMergeQueueEnabled": false,
+              "headRefOid": "c0ffee",
               "headRefName": "fix/token-refresh-race",
               "reviewDecision": "REVIEW_REQUIRED",
-              "repository": { "nameWithOwner": "corleone/olive-oil", "viewerDefaultMergeMethod": "SQUASH" },
+              "repository": { "nameWithOwner": "corleone/olive-oil", "viewerDefaultMergeMethod": "SQUASH", "viewerPermission": "WRITE" },
               "author": { "login": "mike-corleone", "name": "Michael Corleone", "avatarUrl": "https://avatars.githubusercontent.com/u/1001?s=60&v=4" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "SUCCESS" } } }] },
               "timelineItems": {
@@ -51,9 +55,13 @@ nonisolated enum SyncFixtures {
               "isDraft": false,
               "viewerCanEnableAutoMerge": false,
               "viewerCanDisableAutoMerge": false,
+              "viewerCanUpdate": true,
+              "mergeStateStatus": "BLOCKED",
+              "isMergeQueueEnabled": false,
+              "headRefOid": "c0ffee",
               "headRefName": "swiftui-settings",
               "reviewDecision": null,
-              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH" },
+              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH", "viewerPermission": "WRITE" },
               "author": { "login": "sonny", "name": "Santino Corleone", "avatarUrl": "https://avatars.githubusercontent.com/u/1002?s=60&v=4" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "PENDING" } } }] },
               "timelineItems": {
@@ -77,9 +85,13 @@ nonisolated enum SyncFixtures {
               "isDraft": false,
               "viewerCanEnableAutoMerge": false,
               "viewerCanDisableAutoMerge": false,
+              "viewerCanUpdate": true,
+              "mergeStateStatus": "BLOCKED",
+              "isMergeQueueEnabled": false,
+              "headRefOid": "c0ffee",
               "headRefName": "bump-fastlane",
               "reviewDecision": "REVIEW_REQUIRED",
-              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH" },
+              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH", "viewerPermission": "WRITE" },
               "author": { "login": "luca-brasi", "avatarUrl": "https://avatars.githubusercontent.com/u/1003?s=60&v=4" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "FAILURE" } } }] },
               "timelineItems": { "nodes": [] }
@@ -100,10 +112,14 @@ nonisolated enum SyncFixtures {
               "isDraft": false,
               "viewerCanEnableAutoMerge": false,
               "viewerCanDisableAutoMerge": false,
+              "viewerCanUpdate": true,
+              "mergeStateStatus": "BLOCKED",
+              "isMergeQueueEnabled": false,
+              "headRefOid": "c0ffee",
               "headRefName": "offline-banner",
               "reviewDecision": "APPROVED",
               "autoMergeRequest": { "enabledAt": "2026-09-21T09:41:00Z" },
-              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH" },
+              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH", "viewerPermission": "WRITE" },
               "author": { "login": "tomhagen" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "SUCCESS" } } }] }
             },
@@ -119,9 +135,13 @@ nonisolated enum SyncFixtures {
               "isDraft": false,
               "viewerCanEnableAutoMerge": false,
               "viewerCanDisableAutoMerge": false,
+              "viewerCanUpdate": true,
+              "mergeStateStatus": "BLOCKED",
+              "isMergeQueueEnabled": false,
+              "headRefOid": "c0ffee",
               "headRefName": "push-routing",
               "reviewDecision": "CHANGES_REQUESTED",
-              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH" },
+              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH", "viewerPermission": "WRITE" },
               "author": { "login": "tomhagen" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "FAILURE" } } }] }
             },
@@ -137,9 +157,13 @@ nonisolated enum SyncFixtures {
               "isDraft": true,
               "viewerCanEnableAutoMerge": false,
               "viewerCanDisableAutoMerge": false,
+              "viewerCanUpdate": true,
+              "mergeStateStatus": "BLOCKED",
+              "isMergeQueueEnabled": false,
+              "headRefOid": "c0ffee",
               "headRefName": "olive-oil-import",
               "reviewDecision": null,
-              "repository": { "nameWithOwner": "corleone/olive-oil", "viewerDefaultMergeMethod": "SQUASH" },
+              "repository": { "nameWithOwner": "corleone/olive-oil", "viewerDefaultMergeMethod": "SQUASH", "viewerPermission": "WRITE" },
               "author": { "login": "tomhagen" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": null } }] }
             }
@@ -216,6 +240,11 @@ nonisolated struct SyncFixture {
         var isAutoMergeEnabled = false
         var canSwitchAutoMerge = false
         var mergeMethod = "SQUASH"
+        var mergeState = "BLOCKED"
+        var isMergeQueueEnabled = false
+        var headCommit = "c0ffee"
+        var permission = "WRITE"
+        var canUpdate = true
         var additions = 0
         var deletions = 0
         var reviewDecision: String?
@@ -257,11 +286,15 @@ nonisolated struct SyncFixture {
                 "autoMergeRequest": pullRequest.isAutoMergeEnabled ? ["enabledAt": formatter.string(from: pullRequest.createdAt)] : NSNull(),
                 "viewerCanEnableAutoMerge": pullRequest.canSwitchAutoMerge && !pullRequest.isAutoMergeEnabled,
                 "viewerCanDisableAutoMerge": pullRequest.canSwitchAutoMerge && pullRequest.isAutoMergeEnabled,
+                "viewerCanUpdate": pullRequest.canUpdate,
+                "mergeStateStatus": pullRequest.mergeState,
+                "isMergeQueueEnabled": pullRequest.isMergeQueueEnabled,
+                "headRefOid": pullRequest.headCommit,
                 "additions": pullRequest.additions,
                 "deletions": pullRequest.deletions,
                 "reviewDecision": pullRequest.reviewDecision ?? NSNull(),
                 "headRefName": pullRequest.branch,
-                "repository": ["nameWithOwner": pullRequest.repository, "viewerDefaultMergeMethod": pullRequest.mergeMethod],
+                "repository": ["nameWithOwner": pullRequest.repository, "viewerDefaultMergeMethod": pullRequest.mergeMethod, "viewerPermission": pullRequest.permission],
                 "author": pullRequest.author.map { login -> [String: Any] in
                     var author: [String: Any] = ["login": login, "avatarUrl": "https://avatars.githubusercontent.com/\(login)?s=60"]
                     author["name"] = pullRequest.authorName

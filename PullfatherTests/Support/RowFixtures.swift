@@ -16,7 +16,7 @@ extension FamilyRow {
         FamilyRow(
             id: "PR_\(number)", number: number, title: title, url: URL(string: "https://github.com/corleone/casino/pull/\(number)")!,
             repository: "corleone/casino", branch: "offline-banner", lastActivity: "now",
-            lineChanges: LineChanges(additions: 2, deletions: 4), isDraft: false, isAutoMergeEnabled: isAutoMergeEnabled, canSwitchAutoMerge: true, mergeMethod: "SQUASH", reviewState: reviewState, reviewer: reviewer, checks: nil
+            lineChanges: LineChanges(additions: 2, deletions: 4), isDraft: false, isAutoMergeEnabled: isAutoMergeEnabled, mainAction: isAutoMergeEnabled ? .disableAutoMerge : .enableAutoMerge, canPerformMainAction: true, mergeMethod: .squash, reviewState: reviewState, reviewer: reviewer, checks: nil
         )
     }
 }

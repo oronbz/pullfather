@@ -13,10 +13,13 @@ final class SyncStore {
     private var requestedSelection: PanelRowID?
     private var removingIDs: Set<String> = []
     private var approvingIDs: Set<String> = []
-    /// Whether each pull request with a switch in flight is getting Auto-merge on or off.
-    private var switchingAutoMerge: [String: Bool] = [:]
+    /// The Main Action in flight on each pull request, merges aside.
+    private var performingActions: [String: MainAction] = [:]
+    /// Pull requests merged from the app, or being merged. GitHub search can still list one for a while.
+    private var mergedIDs: Set<String> = []
     private(set) var actionFailure: String?
     var approvalCandidate: String?
+    var mergeCandidate: String?
 
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let sleep: (Duration) async throws -> Void
@@ -35,7 +38,7 @@ final class SyncStore {
 
     private var businessOldestFirst: [BusinessRow]? {
         oldestFirst?.filter { row in
-            guard !approvingIDs.contains(row.id) else { return false }
+            guard !approvingIDs.contains(row.id), !mergedIDs.contains(row.id) else { return false }
             guard !removingIDs.contains(row.id) else { return keepsTeamFavor(row) }
             return row.isRequestedByName || !row.isRequestedThroughTeam || preferences.includesTeamFavors
         }
@@ -53,13 +56,16 @@ final class SyncStore {
     }
 
     var family: [FamilyRow]? {
-        syncedFamily?.map { row in
-            guard let isOn = switchingAutoMerge[row.id] else { return row }
-            var switching = row
-            switching.isAutoMergeEnabled = isOn
-            switching.canSwitchAutoMerge = false
-            return switching
+        syncedFamily?.filter { !mergedIDs.contains($0.id) }.map { row in
+            guard let action = performingActions[row.id] else { return row }
+            var performing = row.after(action)
+            performing.canPerformMainAction = false
+            return performing
         }
+    }
+
+    private func mainAction(of id: String?) -> MainAction? {
+        syncedFamily?.first { $0.id == id }?.mainAction
     }
 
     private var rows: [(id: PanelRowID, url: URL)] {
@@ -152,37 +158,48 @@ final class SyncStore {
         }
     }
 
+    /// Does nothing unless `action` is still the row's Main Action, so a menu left open across a Sync can't do something else.
     @discardableResult
-    func enableAutoMerge(_ id: String) -> Task<Void, Never>? {
-        switchAutoMerge(id, on: true)
-    }
-
-    @discardableResult
-    func disableAutoMerge(_ id: String) -> Task<Void, Never>? {
-        switchAutoMerge(id, on: false)
-    }
-
-    private func switchAutoMerge(_ id: String, on isOn: Bool) -> Task<Void, Never>? {
+    func perform(_ action: MainAction, on id: String) -> Task<Void, Never>? {
         guard let token = account.token,
-              let row = family?.first(where: { $0.id == id }), row.canSwitchAutoMerge, row.isAutoMergeEnabled != isOn
+              let row = family?.first(where: { $0.id == id }), row.canPerformMainAction, row.mainAction == action
         else { return nil }
-        switchingAutoMerge[id] = isOn
+        if action.isMerge {
+            mergeCandidate = nil
+            selectNeighbour(of: .family(id))
+            mergedIDs.insert(id)
+        } else {
+            performingActions[id] = action
+        }
         actionFailure = nil
         let transport = account.makeTransport(token)
         return Task {
-            defer { switchingAutoMerge[id] = nil }
+            defer { performingActions[id] = nil }
             do throws(GitHubFailure) {
-                try await transport.send(isOn ? .enablingAutoMerge(on: id, method: row.mergeMethod) : .disablingAutoMerge(on: id))
+                try await transport.send(.performing(action, on: id, method: row.mergeMethod))
             } catch {
-                actionFailure = "Couldn't \(isOn ? "enable" : "disable") auto-merge on #\(row.number). \(Self.reason(for: error))"
+                mergedIDs.remove(id)
+                actionFailure = "Couldn't \(Self.attempt(action, on: row.number)). \(Self.reason(for: error))"
                 return
             }
-            // A Sync already in flight may have read the pull request before the switch.
+            guard !action.isMerge else { return }
+            // A Sync already in flight may have read the pull request before the action.
             await inFlight?.value
-            if let index = syncedFamily?.firstIndex(where: { $0.id == id }) {
-                syncedFamily?[index].isAutoMergeEnabled = isOn
-                syncedFamily?[index].canSwitchAutoMerge = true
+            if let index = syncedFamily?.firstIndex(where: { $0.id == id }), let synced = syncedFamily?[index] {
+                syncedFamily?[index] = synced.after(action)
             }
+            if action == .markReadyForReview {
+                await requestSync().value
+            }
+        }
+    }
+
+    private static func attempt(_ action: MainAction, on number: Int) -> String {
+        switch action {
+        case .markReadyForReview: "mark #\(number) ready for review"
+        case .enableAutoMerge: "enable auto-merge on #\(number)"
+        case .disableAutoMerge: "disable auto-merge on #\(number)"
+        case .merge: "merge #\(number)"
         }
     }
 
@@ -381,6 +398,7 @@ final class SyncStore {
                 )
             }
             .sorted { ($0.waitingSince, $0.number) < ($1.waitingSince, $1.number) }
+        let confirmedAction = mainAction(of: mergeCandidate)
         syncedFamily = result.family
             .sorted { ($0.updatedAt, $0.number) > ($1.updatedAt, $1.number) }
             .map { pullRequest in
@@ -396,18 +414,22 @@ final class SyncStore {
                     lineChanges: pullRequest.lineChanges,
                     isDraft: pullRequest.isDraft,
                     isAutoMergeEnabled: pullRequest.isAutoMergeEnabled,
-                    canSwitchAutoMerge: pullRequest.canSwitchAutoMerge,
+                    mainAction: pullRequest.mainAction,
+                    canPerformMainAction: pullRequest.canPerformMainAction,
                     mergeMethod: pullRequest.mergeMethod,
                     reviewState: activity.state,
                     reviewer: activity.reviewer,
                     checks: pullRequest.checks
                 )
             }
+        if mainAction(of: mergeCandidate) != confirmedAction {
+            mergeCandidate = nil
+        }
         let arrivals = (businessOldestFirst ?? []).filter { !knownReviewRequests.contains(KnownReviewRequest($0)) }
         let verdicts = (family ?? []).filter { row in knownReviewStates[row.id].map(row.isVerdict(since:)) ?? false }
-        // Rows hidden by an approval or removal in flight are remembered too, so one that comes back after the action fails isn't announced again.
+        // Rows hidden by an approval, removal or merge in flight are remembered too, so one that comes back after the action fails isn't announced again.
         knownReviewRequests.formUnion((oldestFirst ?? []).map(KnownReviewRequest.init))
-        knownReviewStates.merge((family ?? []).map { ($0.id, $0.reviewState) }) { _, latest in latest }
+        knownReviewStates.merge((syncedFamily ?? []).map { ($0.id, $0.reviewState) }) { _, latest in latest }
         guard sameViewer else { return }
         if !arrivals.isEmpty {
             onArrivals(arrivals)

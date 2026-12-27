@@ -48,7 +48,7 @@ struct PanelView: View {
                                 NotificationsOffRow(open: actions.openNotificationSettings, dismiss: notifications.dismissHint)
                             }
                             BusinessSection(rows: store.business, showsChecks: store.preferences.showsBusinessChecks, syncedAt: store.lastSyncedAt, avatars: avatars, selection: selection, approvalCandidate: approvalCandidate, actions: actions)
-                            FamilySection(rows: store.family, showsChecks: store.preferences.showsFamilyChecks, selection: selection, actions: actions)
+                            FamilySection(rows: store.family, showsChecks: store.preferences.showsFamilyChecks, selection: selection, mergeCandidate: mergeCandidate, actions: actions)
                         }
                         .padding(.horizontal, 6)
                         .padding(.vertical, 10)
@@ -87,6 +87,10 @@ struct PanelView: View {
 
     private var approvalCandidate: Binding<String?> {
         Binding(get: { store.approvalCandidate }, set: { store.approvalCandidate = $0 })
+    }
+
+    private var mergeCandidate: Binding<String?> {
+        Binding(get: { store.mergeCandidate }, set: { store.mergeCandidate = $0 })
     }
 }
 

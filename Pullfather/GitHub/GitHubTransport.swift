@@ -55,15 +55,26 @@ nonisolated struct GraphQLMutation: Equatable, Sendable {
         GraphQLMutation(text: "mutation($id: ID!) { addPullRequestReview(input: {pullRequestId: $id, event: APPROVE}) { pullRequestReview { id } } }", variables: ["id": .string(id)])
     }
 
-    static func enablingAutoMerge(on id: String, method: String) -> GraphQLMutation {
+    static func enablingAutoMerge(on id: String, method: MergeMethod) -> GraphQLMutation {
         GraphQLMutation(
             text: "mutation($id: ID!, $method: PullRequestMergeMethod!) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: $method}) { pullRequest { id } } }",
-            variables: ["id": .string(id), "method": .string(method)]
+            variables: ["id": .string(id), "method": .string(method.rawValue)]
         )
     }
 
     static func disablingAutoMerge(on id: String) -> GraphQLMutation {
         GraphQLMutation(text: "mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { pullRequest { id } } }", variables: ["id": .string(id)])
+    }
+
+    static func markingReadyForReview(_ id: String) -> GraphQLMutation {
+        GraphQLMutation(text: "mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { pullRequest { id } } }", variables: ["id": .string(id)])
+    }
+
+    static func merging(_ id: String, head: String, method: MergeMethod) -> GraphQLMutation {
+        GraphQLMutation(
+            text: "mutation($id: ID!, $head: GitObjectID!, $method: PullRequestMergeMethod!) { mergePullRequest(input: {pullRequestId: $id, expectedHeadOid: $head, mergeMethod: $method}) { pullRequest { id } } }",
+            variables: ["id": .string(id), "head": .string(head), "method": .string(method.rawValue)]
+        )
     }
 }
 

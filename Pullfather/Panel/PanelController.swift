@@ -8,8 +8,7 @@ struct PanelActions {
     var openRepository: (URL) -> Void
     var removeMeFromReviewers: (String) -> Void
     var approve: (String) -> Void
-    var enableAutoMerge: (String) -> Void
-    var disableAutoMerge: (String) -> Void
+    var performMainAction: (MainAction, String) -> Void
     var copyUpgradeCommand: () -> Void
     var openReleaseNotes: (URL) -> Void
     var openGitHub: () -> Void
@@ -45,8 +44,7 @@ final class PanelController: NSObject, NSWindowDelegate {
             openRepository: { [weak self] url in actions.openRepository(url); self?.close() },
             removeMeFromReviewers: actions.removeMeFromReviewers,
             approve: actions.approve,
-            enableAutoMerge: actions.enableAutoMerge,
-            disableAutoMerge: actions.disableAutoMerge,
+            performMainAction: actions.performMainAction,
             copyUpgradeCommand: { [weak self] in actions.copyUpgradeCommand(); self?.dismiss() },
             openReleaseNotes: { [weak self] url in actions.openReleaseNotes(url); self?.close() },
             openGitHub: { [weak self] in actions.openGitHub(); self?.close() },
@@ -97,6 +95,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         store.dismissActionFailure()
         upgrader.dismissFailure()
         store.approvalCandidate = nil
+        store.mergeCandidate = nil
         store.requestSync()
         updates.checkIfStale()
         Task { [notifications] in await notifications.refresh() }
@@ -179,6 +178,6 @@ final class PanelController: NSObject, NSWindowDelegate {
 
 #if DEBUG
 extension PanelActions {
-    static let preview = PanelActions(openPullRequest: { _ in }, copyBranchName: { _ in }, copyLink: { _ in }, openRepository: { _ in }, removeMeFromReviewers: { _ in }, approve: { _ in }, enableAutoMerge: { _ in }, disableAutoMerge: { _ in }, copyUpgradeCommand: {}, openReleaseNotes: { _ in }, openGitHub: {}, openSettings: {}, openNotificationSettings: {}, quit: {})
+    static let preview = PanelActions(openPullRequest: { _ in }, copyBranchName: { _ in }, copyLink: { _ in }, openRepository: { _ in }, removeMeFromReviewers: { _ in }, approve: { _ in }, performMainAction: { _, _ in }, copyUpgradeCommand: {}, openReleaseNotes: { _ in }, openGitHub: {}, openSettings: {}, openNotificationSettings: {}, quit: {})
 }
 #endif
