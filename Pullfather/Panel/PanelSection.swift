@@ -129,9 +129,9 @@ struct PullRequestRow<Leading: View, Content: View, Trailing: View, MenuItems: V
     }
 }
 
-extension PullRequestRow where Leading == EmptyView, MenuItems == EmptyView {
-    init(id: PanelRowID, pullRequest: any ListedPullRequest, selection: Binding<PanelRowID?>, actions: PanelActions, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing) {
-        self.init(id: id, pullRequest: pullRequest, selection: selection, actions: actions, leading: { EmptyView() }, content: content, trailing: trailing, menuItems: { EmptyView() })
+extension PullRequestRow where Leading == EmptyView {
+    init(id: PanelRowID, pullRequest: any ListedPullRequest, selection: Binding<PanelRowID?>, actions: PanelActions, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing, @ViewBuilder menuItems: () -> MenuItems) {
+        self.init(id: id, pullRequest: pullRequest, selection: selection, actions: actions, leading: { EmptyView() }, content: content, trailing: trailing, menuItems: menuItems)
     }
 }
 

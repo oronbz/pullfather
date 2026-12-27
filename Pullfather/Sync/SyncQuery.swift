@@ -56,6 +56,9 @@ nonisolated struct PullRequest: Equatable, Sendable {
     let updatedAt: Date
     let isDraft: Bool
     let isAutoMergeEnabled: Bool
+    let canSwitchAutoMerge: Bool
+    /// GitHub's `PullRequestMergeMethod` its own merge button would use: the viewer's last one, or the repository's default.
+    let mergeMethod: String
     let lineChanges: LineChanges
     let reviewDecision: ReviewActivity.Decision?
     let checks: Checks?
@@ -117,11 +120,13 @@ nonisolated enum SyncQuery {
           updatedAt
           isDraft
           autoMergeRequest { enabledAt }
+          viewerCanEnableAutoMerge
+          viewerCanDisableAutoMerge
           additions
           deletions
           reviewDecision
           headRefName
-          repository { nameWithOwner }
+          repository { nameWithOwner viewerDefaultMergeMethod }
           author {
             login
             avatarUrl(size: 60)
@@ -198,6 +203,7 @@ nonisolated enum SyncQuery {
     private struct PullRequestNode: Decodable {
         struct Repository: Decodable {
             let nameWithOwner: String
+            let viewerDefaultMergeMethod: String
         }
 
         struct Author: Decodable {
@@ -266,6 +272,8 @@ nonisolated enum SyncQuery {
         let updatedAt: Date
         let isDraft: Bool
         let autoMergeRequest: AutoMergeRequest?
+        let viewerCanEnableAutoMerge: Bool
+        let viewerCanDisableAutoMerge: Bool
         let additions: Int
         let deletions: Int
         let reviewDecision: String?
@@ -297,6 +305,8 @@ nonisolated enum SyncQuery {
                 updatedAt: updatedAt,
                 isDraft: isDraft,
                 isAutoMergeEnabled: autoMergeRequest != nil,
+                canSwitchAutoMerge: autoMergeRequest == nil ? viewerCanEnableAutoMerge : viewerCanDisableAutoMerge,
+                mergeMethod: repository.viewerDefaultMergeMethod,
                 lineChanges: LineChanges(additions: additions, deletions: deletions),
                 reviewDecision: reviewDecision.flatMap(ReviewActivity.Decision.init),
                 checks: commits.checks,

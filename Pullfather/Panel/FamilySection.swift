@@ -30,6 +30,18 @@ struct FamilySection: View {
                 if showsChecks, let checks = row.checks {
                     ChecksIcon(checks: checks)
                 }
+            } menuItems: {
+                Divider()
+                Group {
+                    if row.isAutoMergeEnabled {
+                        Button("Disable auto-merge") { actions.disableAutoMerge(row.id) }
+                            .help(row.canSwitchAutoMerge ? "" : "GitHub doesn't let you disable auto-merge on this pull request right now.")
+                    } else {
+                        Button("Enable auto-merge") { actions.enableAutoMerge(row.id) }
+                            .help(row.canSwitchAutoMerge ? "" : "GitHub doesn't offer auto-merge on this pull request right now.")
+                    }
+                }
+                .disabled(!row.canSwitchAutoMerge)
             }
         }
     }

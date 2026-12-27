@@ -7,12 +7,14 @@ final class SyncStore {
     let preferences: Preferences
     private(set) var isSyncing = false
     private var oldestFirst: [BusinessRow]?
-    private(set) var family: [FamilyRow]?
+    private var syncedFamily: [FamilyRow]?
     private(set) var lastSyncedAt: Date?
     private var failure: (reason: GitHubFailure, token: String)?
     private var requestedSelection: PanelRowID?
     private var removingIDs: Set<String> = []
     private var approvingIDs: Set<String> = []
+    /// Whether each pull request with a switch in flight is getting Auto-merge on or off.
+    private var switchingAutoMerge: [String: Bool] = [:]
     private(set) var actionFailure: String?
     var approvalCandidate: String?
 
@@ -47,6 +49,16 @@ final class SyncStore {
         switch preferences.businessOrder {
         case .oldestFirst: businessOldestFirst
         case .newestFirst: businessOldestFirst?.reversed()
+        }
+    }
+
+    var family: [FamilyRow]? {
+        syncedFamily?.map { row in
+            guard let isOn = switchingAutoMerge[row.id] else { return row }
+            var switching = row
+            switching.isAutoMergeEnabled = isOn
+            switching.canSwitchAutoMerge = false
+            return switching
         }
     }
 
@@ -137,6 +149,40 @@ final class SyncStore {
             }
             removedIDs.insert(id)
             oldestFirst = oldestFirst?.filter { $0.id != id }
+        }
+    }
+
+    @discardableResult
+    func enableAutoMerge(_ id: String) -> Task<Void, Never>? {
+        switchAutoMerge(id, on: true)
+    }
+
+    @discardableResult
+    func disableAutoMerge(_ id: String) -> Task<Void, Never>? {
+        switchAutoMerge(id, on: false)
+    }
+
+    private func switchAutoMerge(_ id: String, on isOn: Bool) -> Task<Void, Never>? {
+        guard let token = account.token,
+              let row = family?.first(where: { $0.id == id }), row.canSwitchAutoMerge, row.isAutoMergeEnabled != isOn
+        else { return nil }
+        switchingAutoMerge[id] = isOn
+        actionFailure = nil
+        let transport = account.makeTransport(token)
+        return Task {
+            defer { switchingAutoMerge[id] = nil }
+            do throws(GitHubFailure) {
+                try await transport.send(isOn ? .enablingAutoMerge(on: id, method: row.mergeMethod) : .disablingAutoMerge(on: id))
+            } catch {
+                actionFailure = "Couldn't \(isOn ? "enable" : "disable") auto-merge on #\(row.number). \(Self.reason(for: error))"
+                return
+            }
+            // A Sync already in flight may have read the pull request before the switch.
+            await inFlight?.value
+            if let index = syncedFamily?.firstIndex(where: { $0.id == id }) {
+                syncedFamily?[index].isAutoMergeEnabled = isOn
+                syncedFamily?[index].canSwitchAutoMerge = true
+            }
         }
     }
 
@@ -273,7 +319,7 @@ final class SyncStore {
     private func sync(token: String?) async {
         guard let token else {
             oldestFirst = nil
-            family = nil
+            syncedFamily = nil
             lastSyncedAt = nil
             failure = nil
             consecutiveFailures = 0
@@ -335,7 +381,7 @@ final class SyncStore {
                 )
             }
             .sorted { ($0.waitingSince, $0.number) < ($1.waitingSince, $1.number) }
-        family = result.family
+        syncedFamily = result.family
             .sorted { ($0.updatedAt, $0.number) > ($1.updatedAt, $1.number) }
             .map { pullRequest in
                 let activity = ReviewActivity(pullRequest, fetchedReviews[pullRequest.id] ?? FetchedReviews(), viewer: result.viewer)
@@ -350,6 +396,8 @@ final class SyncStore {
                     lineChanges: pullRequest.lineChanges,
                     isDraft: pullRequest.isDraft,
                     isAutoMergeEnabled: pullRequest.isAutoMergeEnabled,
+                    canSwitchAutoMerge: pullRequest.canSwitchAutoMerge,
+                    mergeMethod: pullRequest.mergeMethod,
                     reviewState: activity.state,
                     reviewer: activity.reviewer,
                     checks: pullRequest.checks
@@ -386,7 +434,7 @@ extension SyncStore {
     static func preview(business: [BusinessRow]?, family: [FamilyRow]?, failure: GitHubFailure? = nil, actionFailure: String? = nil) -> SyncStore {
         let store = SyncStore(account: .preview(signedIn: true), preferences: .preview)
         store.oldestFirst = business?.reversed()
-        store.family = family
+        store.syncedFamily = family
         store.lastSyncedAt = .now.addingTimeInterval(-4 * 60)
         store.failure = failure.map { ($0, "ghp_preview") }
         store.actionFailure = actionFailure

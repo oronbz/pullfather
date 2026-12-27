@@ -19,9 +19,11 @@ nonisolated enum SyncFixtures {
               "additions": 48,
               "deletions": 12,
               "isDraft": false,
+              "viewerCanEnableAutoMerge": false,
+              "viewerCanDisableAutoMerge": false,
               "headRefName": "fix/token-refresh-race",
               "reviewDecision": "REVIEW_REQUIRED",
-              "repository": { "nameWithOwner": "corleone/olive-oil" },
+              "repository": { "nameWithOwner": "corleone/olive-oil", "viewerDefaultMergeMethod": "SQUASH" },
               "author": { "login": "mike-corleone", "name": "Michael Corleone", "avatarUrl": "https://avatars.githubusercontent.com/u/1001?s=60&v=4" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "SUCCESS" } } }] },
               "timelineItems": {
@@ -47,9 +49,11 @@ nonisolated enum SyncFixtures {
               "additions": 1240,
               "deletions": 310,
               "isDraft": false,
+              "viewerCanEnableAutoMerge": false,
+              "viewerCanDisableAutoMerge": false,
               "headRefName": "swiftui-settings",
               "reviewDecision": null,
-              "repository": { "nameWithOwner": "corleone/casino" },
+              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH" },
               "author": { "login": "sonny", "name": "Santino Corleone", "avatarUrl": "https://avatars.githubusercontent.com/u/1002?s=60&v=4" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "PENDING" } } }] },
               "timelineItems": {
@@ -71,9 +75,11 @@ nonisolated enum SyncFixtures {
               "additions": 2,
               "deletions": 2,
               "isDraft": false,
+              "viewerCanEnableAutoMerge": false,
+              "viewerCanDisableAutoMerge": false,
               "headRefName": "bump-fastlane",
               "reviewDecision": "REVIEW_REQUIRED",
-              "repository": { "nameWithOwner": "corleone/casino" },
+              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH" },
               "author": { "login": "luca-brasi", "avatarUrl": "https://avatars.githubusercontent.com/u/1003?s=60&v=4" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "FAILURE" } } }] },
               "timelineItems": { "nodes": [] }
@@ -92,10 +98,12 @@ nonisolated enum SyncFixtures {
               "additions": 86,
               "deletions": 9,
               "isDraft": false,
+              "viewerCanEnableAutoMerge": false,
+              "viewerCanDisableAutoMerge": false,
               "headRefName": "offline-banner",
               "reviewDecision": "APPROVED",
               "autoMergeRequest": { "enabledAt": "2026-09-21T09:41:00Z" },
-              "repository": { "nameWithOwner": "corleone/casino" },
+              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH" },
               "author": { "login": "tomhagen" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "SUCCESS" } } }] }
             },
@@ -109,9 +117,11 @@ nonisolated enum SyncFixtures {
               "additions": 214,
               "deletions": 377,
               "isDraft": false,
+              "viewerCanEnableAutoMerge": false,
+              "viewerCanDisableAutoMerge": false,
               "headRefName": "push-routing",
               "reviewDecision": "CHANGES_REQUESTED",
-              "repository": { "nameWithOwner": "corleone/casino" },
+              "repository": { "nameWithOwner": "corleone/casino", "viewerDefaultMergeMethod": "SQUASH" },
               "author": { "login": "tomhagen" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": { "state": "FAILURE" } } }] }
             },
@@ -125,9 +135,11 @@ nonisolated enum SyncFixtures {
               "additions": 530,
               "deletions": 0,
               "isDraft": true,
+              "viewerCanEnableAutoMerge": false,
+              "viewerCanDisableAutoMerge": false,
               "headRefName": "olive-oil-import",
               "reviewDecision": null,
-              "repository": { "nameWithOwner": "corleone/olive-oil" },
+              "repository": { "nameWithOwner": "corleone/olive-oil", "viewerDefaultMergeMethod": "SQUASH" },
               "author": { "login": "tomhagen" },
               "commits": { "nodes": [{ "commit": { "statusCheckRollup": null } }] }
             }
@@ -202,6 +214,8 @@ nonisolated struct SyncFixture {
         var updatedAt: Date?
         var isDraft = false
         var isAutoMergeEnabled = false
+        var canSwitchAutoMerge = false
+        var mergeMethod = "SQUASH"
         var additions = 0
         var deletions = 0
         var reviewDecision: String?
@@ -241,11 +255,13 @@ nonisolated struct SyncFixture {
                 "updatedAt": formatter.string(from: pullRequest.updatedAt ?? pullRequest.createdAt),
                 "isDraft": pullRequest.isDraft,
                 "autoMergeRequest": pullRequest.isAutoMergeEnabled ? ["enabledAt": formatter.string(from: pullRequest.createdAt)] : NSNull(),
+                "viewerCanEnableAutoMerge": pullRequest.canSwitchAutoMerge && !pullRequest.isAutoMergeEnabled,
+                "viewerCanDisableAutoMerge": pullRequest.canSwitchAutoMerge && pullRequest.isAutoMergeEnabled,
                 "additions": pullRequest.additions,
                 "deletions": pullRequest.deletions,
                 "reviewDecision": pullRequest.reviewDecision ?? NSNull(),
                 "headRefName": pullRequest.branch,
-                "repository": ["nameWithOwner": pullRequest.repository],
+                "repository": ["nameWithOwner": pullRequest.repository, "viewerDefaultMergeMethod": pullRequest.mergeMethod],
                 "author": pullRequest.author.map { login -> [String: Any] in
                     var author: [String: Any] = ["login": login, "avatarUrl": "https://avatars.githubusercontent.com/\(login)?s=60"]
                     author["name"] = pullRequest.authorName

@@ -54,6 +54,17 @@ nonisolated struct GraphQLMutation: Equatable, Sendable {
     static func approving(_ id: String) -> GraphQLMutation {
         GraphQLMutation(text: "mutation($id: ID!) { addPullRequestReview(input: {pullRequestId: $id, event: APPROVE}) { pullRequestReview { id } } }", variables: ["id": .string(id)])
     }
+
+    static func enablingAutoMerge(on id: String, method: String) -> GraphQLMutation {
+        GraphQLMutation(
+            text: "mutation($id: ID!, $method: PullRequestMergeMethod!) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: $method}) { pullRequest { id } } }",
+            variables: ["id": .string(id), "method": .string(method)]
+        )
+    }
+
+    static func disablingAutoMerge(on id: String) -> GraphQLMutation {
+        GraphQLMutation(text: "mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { pullRequest { id } } }", variables: ["id": .string(id)])
+    }
 }
 
 nonisolated protocol GitHubTransport: Sendable {

@@ -45,7 +45,7 @@ The combined CI result on a pull request's latest commit: passing, running, or f
 _Avoid_: Build, CI status, pipeline
 
 **Auto-merge**:
-GitHub's setting that merges a pull request by itself once its required reviews and Checks pass. A Family pull request with it on shows an Auto-merge icon after its Review State.
+GitHub's setting that merges a pull request by itself once its required reviews and Checks pass. A Family pull request with it on shows an Auto-merge icon after its Review State; the row's context menu turns it on, with the merge method GitHub would use for you there, or off, whenever GitHub lets you.
 _Avoid_: Merge queue
 
 **Line Changes**:

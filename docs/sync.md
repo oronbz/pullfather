@@ -20,4 +20,4 @@ Touch every stage, in order:
 
 ## Tests
 
-The `SyncStore` suites in `PullfatherTests/Sync/`, one per concern, share `SyncStoreTestCase`: a signed-in account on a `FakeGitHub`. `ReviewerActionTests` covers removing yourself and approving, `ReviewStateTests` covers every Review State rule and the review request, and `AnswerTests` covers every Answer rule and the wording of its line.
+The `SyncStore` suites in `PullfatherTests/Sync/`, one per concern, share `SyncStoreTestCase`: a signed-in account on a `FakeGitHub`. `ReviewerActionTests` covers removing yourself and approving, `AutoMergeTests` covers turning Auto-merge on and off, `ReviewStateTests` covers every Review State rule and the review request, and `AnswerTests` covers every Answer rule and the wording of its line.
